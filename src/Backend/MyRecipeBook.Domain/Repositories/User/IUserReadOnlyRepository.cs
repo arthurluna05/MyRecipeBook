@@ -2,6 +2,8 @@
 
 public interface IUserReadOnlyRepository
 {
+    Task<bool> ExistActiveUserWithId(Guid userId);
+
     Task<bool> ExistActiveUserWithEmail(string email);
 
     Task<Entities.User?> GetByEmail(string email);

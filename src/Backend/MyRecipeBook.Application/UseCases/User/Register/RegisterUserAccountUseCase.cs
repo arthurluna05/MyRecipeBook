@@ -5,23 +5,27 @@ using MyRecipeBook.Communication.Responses;
 using MyRecipeBook.Domain.Repositories;
 using MyRecipeBook.Domain.Repositories.User;
 using MyRecipeBook.Domain.Security.PasswordHashing;
+using MyRecipeBook.Domain.Security.Tokens;
 using MyRecipeBook.Exception;
 using MyRecipeBook.Exception.ExceptionBase;
 
 namespace MyRecipeBook.Application.UseCases.User.Register;
 
-public class RegisterUserAccountUseCase : IRegisterUserAccountUseCase// classe reponsável pela regra de negócio para registrar um novo usuário
+public class RegisterUserAccountUseCase : IRegisterUserAccountUseCase // classe reponsável pela regra de negócio para registrar um novo usuário
 {
     private readonly IPasswordHasher _passwordHasher;
     private readonly IUserWriteOnlyRepository _userWriteOnlyRepository;
     private readonly IUserReadOnlyRepository _userReadOnlyRepository;
     private readonly IUnitOfWork _unitOfWork;
-    public RegisterUserAccountUseCase(IPasswordHasher passwordHasher, IUserWriteOnlyRepository userWriteOnlyRepository, IUserReadOnlyRepository userReadOnlyRepository,IUnitOfWork unitOfWork)
+    private readonly IAccessTokenGenerator _accessTokenGenerator;
+
+    public RegisterUserAccountUseCase(IPasswordHasher passwordHasher, IUserWriteOnlyRepository userWriteOnlyRepository, IUserReadOnlyRepository userReadOnlyRepository,IUnitOfWork unitOfWork, IAccessTokenGenerator accessTokenGenerator)
     {
         _passwordHasher = passwordHasher;
         _userWriteOnlyRepository = userWriteOnlyRepository;
         _userReadOnlyRepository = userReadOnlyRepository;
         _unitOfWork = unitOfWork;
+        _accessTokenGenerator = accessTokenGenerator;
     }
     public async Task<ResponseRegisteredUserJson> Execute(RequestRegisterUserAccountJson request) // funcao que recebe a requisição para registrar um novo usuário, e deve conter a lógica para validar os dados e criar o usuário no sistema
     {
@@ -38,7 +42,11 @@ public class RegisterUserAccountUseCase : IRegisterUserAccountUseCase// classe r
         return new ResponseRegisteredUserJson
         {
             Name = user.Name,
-            Tokens = new ResponseTokensJson()
+            Tokens = new ResponseTokensJson
+            {
+                AccessToken = _accessTokenGenerator.Generate(user)
+
+            }
         };
     }
 

@@ -1,4 +1,5 @@
 ﻿using FluentValidation;
+using MyRecipeBook.Application.UseCases.Shared.Validators;
 using MyRecipeBook.Communication.Requests;
 using MyRecipeBook.Domain.Extensions;
 using MyRecipeBook.Exception;
@@ -11,7 +12,7 @@ public class RegisterUserAccountValidator : AbstractValidator<RequestRegisterUse
     {
         RuleFor(user => user.Name).NotEmpty().WithMessage(ResourceMessageException.VALIDATION_NAME_REQUIRED);
         RuleFor(user => user.Email).NotEmpty().WithMessage(ResourceMessageException.VALIDATION_EMAIL_REQUIRED);
-        RuleFor(user => user.Password).NotEmpty().WithMessage(ResourceMessageException.VALIDATION_PASSWORD_REQUIRED);
+        RuleFor(user => user.Password).Password();
         When(user => user.Email.IsNotEmpty(), () => // se o email não for vazio, when = quando,  executa uma funcao lambda validando se o email é válido
         { 
             RuleFor(user => user.Email).EmailAddress().WithMessage(ResourceMessageException.VALIDATION_EMAIL_IS_VALID);

@@ -10,5 +10,5 @@ internal class MyRecipeBookDbContext : DbContext // classe que representa o cont
     
     public DbSet<User> Users { get; set; } //fazendo a relacao de classe(codigo) para tabela(banco de dados)
 
-    
+    public DbSet<Recipe> Recipes { get; set; }
 }
